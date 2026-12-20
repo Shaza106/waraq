@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+config_local.py
+config.local.php
+instance/
+.DS_Store
+Thumbs.db

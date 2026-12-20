@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ 'تعديل' if item_id else 'إضافة' }} {{ module.one }}</h1>{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="panel fields" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+{% for f in fields %}{% set v = row.get(f.name) %}{% set v = '' if v is none else v %}{% set req = 'required' if f.required and not (f.kind=='file' and item_id) and f.name!='client_id' else '' %}
+<label class="{{ 'wide' if f.kind=='area' }}">{{ f.label }}{{ ' *' if f.required }}
+{% if f.kind=='area' %}<textarea name="{{ f.name }}" maxlength="5000">{{ v }}</textarea>
+{% elif f.kind in ('sel','ref') %}<select name="{{ f.name }}" {{ req }}><option value="">اختر</option>{% if f.kind=="ref" %}{% for i,t in refs[f.name].items() %}<option value="{{ i }}" {{ 'selected' if v|string==i|string }}>{{ t }}</option>{% endfor %}{% else %}{% for o in f.options %}<option {{ 'selected' if v==o }}>{{ o }}</option>{% endfor %}{% endif %}</select>
+{% elif f.kind=='file' %}<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx,.dwg" {{ req }}>
+{% else %}<input name="{{ f.name }}" value="{{ v }}" {{ req }} {% if f.kind in ('money','int','pct') %}type="number" min="0" step="{{ '0.01' if f.kind=='money' else 1 }}" {% if f.kind=='pct' %}max="100"{% endif %}{% elif f.kind=='date' %}type="date"{% else %}maxlength="200"{% endif %}>{% endif %}</label>
+{% if key=='projects' and f.name=='client_id' and g.user.role not in ('client','contractor','supplier') and can('clients','add') %}<label>أو اكتب اسم عميل جديد<input name="new_client" value="{{ row.get('new_client','') }}" maxlength="200"></label>{% endif %}{% endfor %}
+<div class="wide"><button>حفظ</button> <a href="{{ url_for('records',key=key) }}">إلغاء</a></div></form>{% endblock %}

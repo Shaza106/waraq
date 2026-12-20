@@ -1,0 +1,193 @@
+-- يمكن استيراده مرة أخرى بأمان: لا يحذف أي جدول أو بيانات.
+CREATE DATABASE IF NOT EXISTS waraq_python CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE waraq_python;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS activity (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL,
+  description VARCHAR(300) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS clients (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(200) NOT NULL,
+  `phone` VARCHAR(200) NULL,
+  `email` VARCHAR(200) NULL,
+  `address` VARCHAR(200) NULL,
+  `notes` TEXT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS suppliers (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(200) NOT NULL,
+  `phone` VARCHAR(200) NULL,
+  `category` VARCHAR(200) NULL,
+  `notes` TEXT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS projects (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(200) NOT NULL,
+  `client_id` INT UNSIGNED NOT NULL,
+  `location` VARCHAR(200) NULL,
+  `status` VARCHAR(30) NOT NULL,
+  `contract_value` DECIMAL(14,2) NOT NULL,
+  `budget` DECIMAL(14,2) NOT NULL,
+  `progress` TINYINT UNSIGNED NULL,
+  `start_date` DATE NULL,
+  `end_date` DATE NULL,
+  `notes` TEXT NULL,
+  FOREIGN KEY (`client_id`) REFERENCES clients(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS phases (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `project_id` INT UNSIGNED NOT NULL,
+  `name` VARCHAR(200) NOT NULL,
+  `progress` TINYINT UNSIGNED NOT NULL,
+  `due_date` DATE NULL,
+  `notes` TEXT NULL,
+  FOREIGN KEY (`project_id`) REFERENCES projects(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS staff (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(200) NOT NULL,
+  `role` VARCHAR(30) NOT NULL,
+  `phone` VARCHAR(200) NULL,
+  `daily_wage` DECIMAL(14,2) NULL,
+  `project_id` INT UNSIGNED NULL,
+  `notes` TEXT NULL,
+  FOREIGN KEY (`project_id`) REFERENCES projects(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS materials (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(200) NOT NULL,
+  `kind` VARCHAR(30) NOT NULL,
+  `quantity` DECIMAL(14,2) NOT NULL,
+  `unit` VARCHAR(200) NOT NULL,
+  `supplier_id` INT UNSIGNED NULL,
+  `project_id` INT UNSIGNED NULL,
+  `notes` TEXT NULL,
+  FOREIGN KEY (`supplier_id`) REFERENCES suppliers(id),
+  FOREIGN KEY (`project_id`) REFERENCES projects(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS purchases (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `project_id` INT UNSIGNED NOT NULL,
+  `supplier_id` INT UNSIGNED NULL,
+  `name` VARCHAR(200) NOT NULL,
+  `amount` DECIMAL(14,2) NOT NULL,
+  `date` DATE NOT NULL,
+  `notes` TEXT NULL,
+  FOREIGN KEY (`project_id`) REFERENCES projects(id),
+  FOREIGN KEY (`supplier_id`) REFERENCES suppliers(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS expenses (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `project_id` INT UNSIGNED NOT NULL,
+  `name` VARCHAR(200) NOT NULL,
+  `category` VARCHAR(30) NOT NULL,
+  `amount` DECIMAL(14,2) NOT NULL,
+  `date` DATE NOT NULL,
+  `notes` TEXT NULL,
+  FOREIGN KEY (`project_id`) REFERENCES projects(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `project_id` INT UNSIGNED NOT NULL,
+  `direction` VARCHAR(30) NOT NULL,
+  `supplier_id` INT UNSIGNED NULL,
+  `amount` DECIMAL(14,2) NOT NULL,
+  `status` VARCHAR(30) NOT NULL,
+  `date` DATE NOT NULL,
+  `notes` TEXT NULL,
+  FOREIGN KEY (`project_id`) REFERENCES projects(id),
+  FOREIGN KEY (`supplier_id`) REFERENCES suppliers(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS contracts (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `project_id` INT UNSIGNED NOT NULL,
+  `name` VARCHAR(200) NOT NULL,
+  `party` VARCHAR(200) NOT NULL,
+  `amount` DECIMAL(14,2) NOT NULL,
+  `date` DATE NOT NULL,
+  `notes` TEXT NULL,
+  FOREIGN KEY (`project_id`) REFERENCES projects(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS logs (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `project_id` INT UNSIGNED NOT NULL,
+  `date` DATE NOT NULL,
+  `name` VARCHAR(200) NOT NULL,
+  `workers` INT UNSIGNED NULL,
+  `notes` TEXT NULL,
+  FOREIGN KEY (`project_id`) REFERENCES projects(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS documents (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `project_id` INT UNSIGNED NOT NULL,
+  `name` VARCHAR(200) NOT NULL,
+  `file` VARCHAR(60) NOT NULL,
+  `notes` TEXT NULL,
+  FOREIGN KEY (`project_id`) REFERENCES projects(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_access (
+  user_id INT UNSIGNED PRIMARY KEY,
+  role VARCHAR(20) NOT NULL,
+  client_id INT UNSIGNED NULL,
+  supplier_id INT UNSIGNED NULL,
+  perms TEXT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (client_id) REFERENCES clients(id),
+  FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS quotes (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  contractor_id INT UNSIGNED NOT NULL DEFAULT 0,
+  project_id INT UNSIGNED NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  amount DECIMAL(14,2) NOT NULL,
+  status VARCHAR(30) NOT NULL,
+  notes TEXT NULL,
+  FOREIGN KEY (project_id) REFERENCES projects(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS offers (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  supplier_id INT UNSIGNED NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  price DECIMAL(14,2) NOT NULL,
+  unit VARCHAR(200) NOT NULL,
+  notes TEXT NULL,
+  FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS purchase_orders (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  supplier_id INT UNSIGNED NOT NULL,
+  project_id INT UNSIGNED NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  quantity DECIMAL(14,2) NOT NULL,
+  date DATE NOT NULL,
+  status VARCHAR(30) NOT NULL,
+  notes TEXT NULL,
+  FOREIGN KEY (supplier_id) REFERENCES suppliers(id),
+  FOREIGN KEY (project_id) REFERENCES projects(id)
+) ENGINE=InnoDB;
